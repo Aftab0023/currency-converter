@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}CurrencyPro - Convert Money Instantly{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="gradient-text">Global Currency</span>
+            <br>Converter
+        </h1>
+        <p class="hero-subtitle">
+            Convert between 30+ currencies with accurate exchange rates.
+            <br>Fast, simple, and completely free.
+        </p>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-number">30+</span>
+                <span class="stat-label">Currencies</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Free</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Available</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Converter Section -->
+<section class="converter-section">
+    <div class="container">
+        <div class="converter-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h2 class="card-title">Currency Converter</h2>
+                <p class="card-subtitle">Enter amount and select currencies to convert</p>
+            </div>
+
+            <form id="converter-form" class="converter-form">
+                <!-- Amount Input -->
+                <div class="form-group">
+                    <label for="amount" class="form-label">
+                        <i class="fas fa-coins"></i> Amount
+                    </label>
+                    <div class="amount-input-wrapper">
+                        <span class="amount-symbol" id="amount-symbol">$</span>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            class="form-input amount-input"
+                            placeholder="Enter amount"
+                            min="0.01"
+                            step="0.01"
+                            value="100"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Currency Selection -->
+                <div class="currency-selection">
+                    <!-- From Currency -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-arrow-right-from-bracket"></i> From
+                        </label>
+                        <div class="custom-select-wrapper" id="from-wrapper">
+                            <div class="custom-select-trigger" id="from-trigger">
+                                <img class="select-flag" id="from-flag-img" src="https://flagcdn.com/24x18/us.png" alt="">
+                                <span class="select-code" id="from-code-label">USD</span>
+                                <span class="select-name" id="from-name-label">United States Dollar</span>
+                                <i class="fas fa-chevron-down select-arrow"></i>
+                            </div>
+                            <div class="custom-select-dropdown" id="from-dropdown">
+                                <div class="select-search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="select-search" placeholder="Search currency..." id="from-search">
+                                </div>
+                                <div class="select-options" id="from-options">
+                                    {% for code, data in currencies.items() %}
+                                    <div class="select-option {% if code == 'USD' %}selected{% endif %}"
+                                         data-value="{{ code }}"
+                                         data-cc="{{ data.cc }}"
+                                         data-symbol="{{ data.symbol }}"
+                                         data-name="{{ data.name }}">
+                                        <img class="option-flag" src="https://flagcdn.com/24x18/{{ data.cc }}.png" alt="{{ code }}">
+                                        <span class="option-code">{{ code }}</span>
+                                        <span class="option-name">{{ data.name }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <input type="hidden" id="from-currency" name="from_currency" value="USD">
+                        </div>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <button type="button" id="swap-btn" class="swap-btn" title="Swap currencies">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+
+                    <!-- To Currency -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-arrow-right-to-bracket"></i> To
+                        </label>
+                        <div class="custom-select-wrapper" id="to-wrapper">
+                            <div class="custom-select-trigger" id="to-trigger">
+                                <img class="select-flag" id="to-flag-img" src="https://flagcdn.com/24x18/eu.png" alt="">
+                                <span class="select-code" id="to-code-label">EUR</span>
+                                <span class="select-name" id="to-name-label">Euro</span>
+                                <i class="fas fa-chevron-down select-arrow"></i>
+                            </div>
+                            <div class="custom-select-dropdown" id="to-dropdown">
+                                <div class="select-search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="select-search" placeholder="Search currency..." id="to-search">
+                                </div>
+                                <div class="select-options" id="to-options">
+                                    {% for code, data in currencies.items() %}
+                                    <div class="select-option {% if code == 'EUR' %}selected{% endif %}"
+                                         data-value="{{ code }}"
+                                         data-cc="{{ data.cc }}"
+                                         data-symbol="{{ data.symbol }}"
+                                         data-name="{{ data.name }}">
+                                        <img class="option-flag" src="https://flagcdn.com/24x18/{{ data.cc }}.png" alt="{{ code }}">
+                                        <span class="option-code">{{ code }}</span>
+                                        <span class="option-name">{{ data.name }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <input type="hidden" id="to-currency" name="to_currency" value="EUR">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Convert Button -->
+                <button type="submit" class="convert-btn">
+                    <i class="fas fa-calculator"></i>
+                    <span>Convert Now</span>
+                </button>
+            </form>
+
+            <!-- Result Section -->
+            <div id="result-section" class="result-section hidden">
+                <div class="result-divider"></div>
+                <div class="result-content">
+                    <p class="result-label">Converted Amount</p>
+                    <div class="result-amount">
+                        <span id="result-flag" class="result-flag">🇪🇺</span>
+                        <span id="result-symbol" class="result-symbol">€</span>
+                        <span id="result-value" class="result-value">0.00</span>
+                        <span id="result-currency" class="result-currency">EUR</span>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Exchange Rate</span>
+                            <span id="exchange-rate" class="detail-value">—</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Original Amount</span>
+                            <span id="original-amount" class="detail-value">—</span>
+                        </div>
+                    </div>
+                    <div class="result-actions">
+                        <button id="save-btn" class="action-btn secondary">
+                            <i class="fas fa-bookmark"></i> Save
+                        </button>
+                        <button id="share-btn" class="action-btn secondary">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Alerts -->
+        <div id="alerts-container" style="max-width:760px; margin: 0 auto 24px;"></div>
+
+        <!-- Chart Section -->
+        <div class="converter-card" id="chart-card" style="display:none; margin-top: 0;">
+            <div class="chart-header">
+                <div>
+                    <span class="chart-title" id="chart-title">Rate Trend</span>
+                    <span class="chart-subtitle" id="chart-subtitle"></span>
+                </div>
+                <div class="chart-current">
+                    <span class="chart-rate-label">Current Rate</span>
+                    <span class="chart-rate-value" id="chart-current-rate">—</span>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="rateChart"></canvas>
+            </div>
+            <p class="chart-note"><i class="fas fa-info-circle"></i> Based on your conversion history for this pair. More conversions = richer chart.</p>
+        </div>
+        <div class="quick-conversions">
+            <h3 class="section-title">
+                <i class="fas fa-bolt"></i> Quick Conversions
+            </h3>
+            <div class="quick-grid" id="quick-grid">
+                <!-- Generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Popular Currencies -->
+        <div class="popular-currencies">
+            <h3 class="section-title">
+                <i class="fas fa-star"></i> Popular Currencies
+            </h3>
+            <div class="currency-grid">
+                {% for code, data in currencies.items() %}
+                {% if code in ['USD', 'EUR', 'GBP', 'JPY', 'INR', 'AUD', 'CAD', 'CNY'] %}
+                <div class="currency-card" data-code="{{ code }}">
+                    <img class="currency-flag-img" src="https://flagcdn.com/40x30/{{ data.cc }}.png" alt="{{ code }}">
+                    <div class="currency-info">
+                        <span class="currency-code">{{ code }}</span>
+                        <span class="currency-name">{{ data.name }}</span>
+                    </div>
+                    <div class="currency-symbol">{{ data.symbol }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title center">Why Choose CurrencyPro?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <h3>Instant Conversion</h3>
+                <p>Get currency conversions with one click. Fast and accurate every time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-globe"></i></div>
+                <h3>30+ Currencies</h3>
+                <p>Support for over 30 global currencies with flag emojis for easy identification.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-history"></i></div>
+                <h3>Conversion History</h3>
+                <p>Track all your past conversions with the built-in history feature.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                <h3>Mobile Friendly</h3>
+                <p>Works perfectly on all devices — desktop, tablet, and mobile.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/converter.js') }}"></script>
+{% endblock %}

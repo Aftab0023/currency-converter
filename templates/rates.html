@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Exchange Rates - CurrencyPro{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="page-header-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-chart-line"></i>
+            Exchange Rates
+        </h1>
+        <p class="page-subtitle">
+            Live rates via exchangerate-api.com &nbsp;·&nbsp;
+            {% if rate_source == 'live' %}
+                <span style="color:var(--success-color)"><i class="fas fa-circle" style="font-size:.6rem"></i> Live</span>
+                {% if last_updated %}&nbsp;· Updated: {{ last_updated[:16] }}{% endif %}
+            {% else %}
+                <span style="color:var(--warning-color)"><i class="fas fa-circle" style="font-size:.6rem"></i> Fallback rates</span>
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<!-- Rates Section -->
+<section class="rates-section">
+    <div class="container">
+        <!-- Info Card -->
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="info-content">
+                <h3>About Exchange Rates</h3>
+                <p>All rates are relative to USD (US Dollar) as the base currency. For example, if EUR rate is 0.85, it means 1 USD = 0.85 EUR.</p>
+                <p><strong>Note:</strong> These are default rates for demonstration. In a production environment, you would integrate with a live API like Open Exchange Rates or Fixer.io.</p>
+            </div>
+        </div>
+
+        <!-- Base Currency Card -->
+        <div class="base-currency-card">
+            <img src="https://flagcdn.com/40x30/us.png" alt="USD" style="border-radius:3px">
+            <div class="base-info">
+                <span class="base-label">Base Currency</span>
+                <span class="base-code">USD - United States Dollar</span>
+            </div>
+            <div class="base-rate">
+                <span class="rate-label">Rate</span>
+                <span class="rate-value">1.000000</span>
+            </div>
+        </div>
+
+        <!-- Rates Grid -->
+        <div class="rates-card">
+            <div class="card-header">
+                <div class="header-left">
+                    <h2><i class="fas fa-globe"></i> All Currencies</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-rates" placeholder="Search currency...">
+                    </div>
+                    <button id="reset-rates-btn" class="btn-secondary">
+                        <i class="fas fa-undo"></i> Reset to Default
+                    </button>
+                </div>
+            </div>
+
+            <div class="rates-grid" id="rates-grid">
+                {% for code, data in currencies.items() %}
+                <div class="rate-item" data-code="{{ code }}" data-name="{{ data.name|lower }}">
+                    <div class="rate-header">
+                        <div class="rate-currency">
+                            <img class="rate-flag-img" src="https://flagcdn.com/32x24/{{ data.cc }}.png" alt="{{ code }}" style="border-radius:3px">
+                            <div class="rate-info">
+                                <span class="rate-code">{{ code }}</span>
+                                <span class="rate-name">{{ data.name }}</span>
+                            </div>
+                        </div>
+                        <div class="rate-symbol">{{ data.symbol }}</div>
+                    </div>
+                    <div class="rate-input-group">
+                        <label>Exchange Rate (vs USD)</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                class="rate-input" 
+                                value="{{ data.rate }}"
+                                data-code="{{ code }}"
+                                step="0.000001"
+                                min="0.000001"
+                            >
+                            <button class="edit-btn" title="Edit rate">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="rate-example">
+                        <span>1 USD = {{ "%.2f"|format(data.rate) }} {{ code }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Reference Table -->
+        <div class="reference-card">
+            <h3><i class="fas fa-table"></i> Quick Reference</h3>
+            <div class="table-responsive">
+                <table class="reference-table">
+                    <thead>
+                        <tr>
+                            <th>Currency</th>
+                            <th>Code</th>
+                            <th>Rate (vs USD)</th>
+                            <th>Inverse (1 Currency in USD)</th>
+                            <th>Symbol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for code, data in currencies.items() %}
+                        <tr>
+                            <td>
+                                <div class="currency-cell">
+                                    <span class="flag">{{ data.flag }}</span>
+                                    <span>{{ data.name }}</span>
+                                </div>
+                            </td>
+                            <td><strong>{{ code }}</strong></td>
+                            <td>{{ "%.6f"|format(data.rate) }}</td>
+                            <td>{{ "%.6f"|format(1/data.rate) }}</td>
+                            <td>{{ data.symbol }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/rates.js') }}"></script>
+{% endblock %}

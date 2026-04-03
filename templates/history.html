@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Conversion History - CurrencyPro{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="page-header-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-history"></i>
+            Conversion History
+        </h1>
+        <p class="page-subtitle">View and manage your past currency conversions</p>
+    </div>
+</section>
+
+<!-- History Section -->
+<section class="history-section">
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="total-conversions">0</span>
+                    <span class="stat-label">Total Conversions</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="today-conversions">0</span>
+                    <span class="stat-label">Today</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="unique-currencies">0</span>
+                    <span class="stat-label">Currencies Used</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Table Card -->
+        <div class="history-card">
+            <div class="card-header">
+                <div class="header-left">
+                    <h2><i class="fas fa-list"></i> Recent Conversions</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search conversions...">
+                    </div>
+                    <button id="clear-all-btn" class="btn-danger">
+                        <i class="fas fa-trash-alt"></i> Clear All
+                    </button>
+                </div>
+            </div>
+
+            {% if conversions %}
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Amount</th>
+                            <th>Converted</th>
+                            <th>Rate</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for conv in conversions %}
+                        <tr data-id="{{ conv.id }}">
+                            <td>
+                                <div class="date-cell">
+                                    <span class="date">{{ conv.timestamp.strftime('%b %d, %Y') }}</span>
+                                    <span class="time">{{ conv.timestamp.strftime('%H:%M') }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="currency-cell">
+                                    <img class="flag-img" src="https://flagcdn.com/24x18/{{ currencies[conv.from_currency].cc if conv.from_currency in currencies else 'un' }}.png" alt="{{ conv.from_currency }}" style="border-radius:2px">
+                                    <span class="code">{{ conv.from_currency }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="currency-cell">
+                                    <img class="flag-img" src="https://flagcdn.com/24x18/{{ currencies[conv.to_currency].cc if conv.to_currency in currencies else 'un' }}.png" alt="{{ conv.to_currency }}" style="border-radius:2px">
+                                    <span class="code">{{ conv.to_currency }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="amount">{{ "%.2f"|format(conv.amount) }}</span>
+                            </td>
+                            <td>
+                                <span class="converted highlight">{{ "%.2f"|format(conv.converted_amount) }}</span>
+                            </td>
+                            <td>
+                                <span class="rate">{{ "%.6f"|format(conv.exchange_rate) }}</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon reuse-btn" title="Reuse this conversion" 
+                                            data-from="{{ conv.from_currency }}" 
+                                            data-to="{{ conv.to_currency }}"
+                                            data-amount="{{ conv.amount }}">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                    <button class="btn-icon delete-btn" title="Delete" data-id="{{ conv.id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>No conversions yet</h3>
+                <p>Start converting currencies to see your history here.</p>
+                <a href="{{ url_for('index') }}" class="btn-primary">
+                    <i class="fas fa-calculator"></i> Start Converting
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if conversions|length > 10 %}
+        <div class="pagination">
+            <button class="page-btn" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="page-info">Page 1 of 1</span>
+            <button class="page-btn" disabled>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}
